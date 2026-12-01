@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f6f0" />
+    <meta name="description" content="Split group expenses, settle up with fewer transfers, and create UPI payment QR codes. Everything stays in your browser." />
+    <title>SplitUPI — Settle together</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="SplitUPI home">
+          <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6.5 10.2h14.3a4.7 4.7 0 0 1 0 9.4H11.2a4.7 4.7 0 0 0 0 9.4h14.3M18.5 6l4.2 4.2-4.2 4.2M13.5 15.8l-4.2 4.2 4.2 4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span>Split<span>UPI</span></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="local-save"><i></i><span id="save-status">Saved in this browser</span></span>
+          <button class="reset-button" id="reset-trip" type="button">Reset trip</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div class="intro-copy">
+            <p class="eyebrow"><span></span> GROUP EXPENSES, WITHOUT THE AWKWARD MATH</p>
+            <h1>Good times.<br /><em>Clear tabs.</em></h1>
+            <p class="intro-text">Track who paid, split expenses your way, and settle up with a simple UPI link or QR.</p>
+          </div>
+          <div class="trip-total-card" aria-live="polite">
+            <span class="total-label">TRIP SPEND SO FAR</span>
+            <strong id="header-total">₹0</strong>
+            <span class="total-caption"><span class="mini-spark">✳</span> Your group, all squared up.</span>
+          </div>
+        </section>
+
+        <nav class="tab-nav" aria-label="Trip setup" role="tablist">
+          <button class="tab-button active" id="tab-members" type="button" role="tab" aria-selected="true" aria-controls="panel-members" data-tab="members"><span class="tab-number">01</span> Members <span class="tab-count" id="member-count">0</span></button>
+          <button class="tab-button" id="tab-expenses" type="button" role="tab" aria-selected="false" aria-controls="panel-expenses" data-tab="expenses"><span class="tab-number">02</span> Expenses <span class="tab-count" id="expense-count">0</span></button>
+          <button class="tab-button" id="tab-settle" type="button" role="tab" aria-selected="false" aria-controls="panel-settle" data-tab="settle"><span class="tab-number">03</span> Settle up</button>
+        </nav>
+
+        <section class="tab-panel" id="panel-members" role="tabpanel" aria-labelledby="tab-members" data-panel="members">
+          <div class="panel-heading">
+            <div><p class="eyebrow">FIRST, WHO'S IN?</p><h2>Your people</h2><p class="panel-description">Add everyone joining the trip or sharing the flat bills.</p></div>
+            <span class="panel-mark">A</span>
+          </div>
+          <div class="panel-grid members-grid">
+            <form class="form-card" id="member-form" novalidate>
+              <p class="form-kicker">ADD A MEMBER</p>
+              <label for="member-name">Name</label>
+              <input id="member-name" name="name" type="text" placeholder="e.g. Asha" maxlength="40" autocomplete="name" required />
+              <label for="member-upi">UPI ID <span class="optional">optional</span></label>
+              <input id="member-upi" name="upi" type="text" placeholder="e.g. asha@okaxis" maxlength="80" autocapitalize="none" spellcheck="false" />
+              <p class="field-hint">Needed only if this person should receive UPI payments.</p>
+              <p class="form-error" id="member-error" role="alert" hidden></p>
+              <button class="primary-button" type="submit">Add to group <span>＋</span></button>
+            </form>
+
+            <div class="list-card">
+              <div class="list-heading"><div><p class="form-kicker">YOUR GROUP</p><h3>Members</h3></div><span class="list-count" id="members-list-count">0 people</span></div>
+              <div class="empty-state" id="members-empty"><div class="empty-icon" aria-hidden="true">♧</div><strong>Your trip starts here.</strong><p>Add the first person to get the group going.</p></div>
+              <ul class="member-list" id="member-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-expenses" role="tabpanel" aria-labelledby="tab-expenses" data-panel="expenses" hidden>
+          <div class="panel-heading">
+            <div><p class="eyebrow">LOG IT AS YOU GO</p><h2>Every little thing</h2><p class="panel-description">Record the spend and choose who shares it.</p></div>
+            <span class="panel-mark">B</span>
+          </div>
+          <div class="panel-grid expenses-grid">
+            <form class="form-card" id="expense-form" novalidate>
+              <p class="form-kicker">NEW EXPENSE</p>
+              <label for="expense-title">What was it for?</label>
+              <input id="expense-title" type="text" placeholder="e.g. Dinner by the beach" maxlength="80" required />
+              <div class="form-row">
+                <div class="amount-field"><label for="expense-amount">Amount</label><div class="currency-input"><span>₹</span><input id="expense-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required /></div></div>
+                <div class="payer-field"><label for="expense-payer">Paid by</label><select id="expense-payer" required></select></div>
+              </div>
+              <label for="expense-mode">Split style</label>
+              <select id="expense-mode"><option value="equal">Split equally</option><option value="exact">Custom exact amounts</option></select>
+              <div class="participant-section"><div class="participant-heading"><span>Shared by</span><span id="participant-hint">Select people</span></div><div class="participant-list" id="expense-participants"></div></div>
+              <p class="form-error" id="expense-error" role="alert" hidden></p>
+              <button class="primary-button" id="add-expense-button" type="submit" disabled>Add expense <span>＋</span></button>
+            </form>
+
+            <div class="list-card expenses-list-card">
+              <div class="list-heading"><div><p class="form-kicker">THE RUNNING LIST</p><h3>Expenses</h3></div><span class="list-count" id="expenses-list-count">0 items</span></div>
+              <div class="empty-state" id="expenses-empty"><div class="empty-icon" aria-hidden="true">↗</div><strong>No expenses yet.</strong><p>Your first dinner, cab, or grocery run will show up here.</p><button class="text-button" id="add-first-expense" type="button">Add an expense <span>→</span></button></div>
+              <ul class="expense-list" id="expense-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-settle" role="tabpanel" aria-labelledby="tab-settle" data-panel="settle" hidden>
+          <div class="panel-heading">
+            <div><p class="eyebrow">THE EASY PART</p><h2>Settle up, simply.</h2><p class="panel-description">A clear view of who should pay whom, down to the last paise.</p></div>
+            <span class="panel-mark">C</span>
+          </div>
+          <div class="settle-summary">
+            <div class="summary-card"><span class="summary-label">TOTAL SPENT</span><strong id="settle-total">₹0</strong><span>Across all recorded expenses</span></div>
+            <div class="summary-card"><span class="summary-label">PEOPLE IN THE GROUP</span><strong id="settle-members">0</strong><span>Sharing the trip or flat bills</span></div>
+            <button class="summary-card copy-card" id="copy-summary" type="button"><span class="summary-label">SHARE THE BREAKDOWN</span><strong>Copy WhatsApp summary <span>↗</span></strong><span id="copy-hint">Names, balances, and suggested payments</span></button>
+          </div>
+          <div class="settle-grid">
+            <div class="list-card balance-card"><div class="list-heading"><div><p class="form-kicker">EVERYONE'S SHARE</p><h3>Where things stand</h3></div><span class="balance-legend"><i class="receive-dot"></i> gets back <i class="pay-dot"></i> owes</span></div><div class="empty-state compact-empty" id="settle-empty"><div class="empty-icon" aria-hidden="true">◎</div><strong>Add members and expenses first.</strong><p>Once there's a shared cost, the balances appear here.</p><button class="text-button" id="go-add-people" type="button">Add people <span>→</span></button></div><ul class="balance-list" id="balance-list"></ul></div>
+            <div class="list-card transfer-card"><div class="list-heading"><div><p class="form-kicker">SUGGESTED PAYMENTS</p><h3>Close the loop</h3></div><span class="list-count" id="transfer-count">0 payments</span></div><div class="empty-state compact-empty" id="transfers-empty"><div class="empty-icon" aria-hidden="true">↔</div><strong>All clear for now.</strong><p>When someone owes, the easiest way to settle will show up here.</p></div><ul class="transfer-list" id="transfer-list"></ul><p class="settle-footnote" id="settle-footnote" hidden>SplitUPI suggests a compact settlement plan. Verify the recipient and amount in your UPI app before paying.</p></div>
+          </div>
+        </section>
+
+        <p class="app-status" id="app-status" role="status" aria-live="polite"></p>
+      </main>
+
+      <footer class="footer"><span>SplitUPI <i>·</i> good times, clear tabs</span><span>Saved only in this browser <b>✳</b></span></footer>
+    </div>
+
+    <dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-title">
+      <button class="dialog-close" id="qr-close" type="button" aria-label="Close payment details">×</button>
+      <p class="eyebrow">UPI PAYMENT</p>
+      <h2 id="qr-title">Settle with <span id="qr-payee-name">your friend</span></h2>
+      <p class="qr-amount" id="qr-amount">₹0</p>
+      <div class="qr-frame"><div id="qr-code" aria-label="UPI payment QR code"></div></div>
+      <p class="qr-caption" id="qr-caption">Scan with any UPI app to review the payment.</p>
+      <a class="primary-button pay-link" id="upi-open-link" href="#">Open UPI app <span>↗</span></a>
+      <p class="qr-safety">The QR only prepares payment details. Confirm the payee and amount in your UPI app before you pay.</p>
+    </dialog>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
